@@ -106,22 +106,6 @@ body {
 
 .tombol-login-awal {
     text-decoration: none;
-    color: #ffffff;
-    background-color: #2563eb;
-    padding: 11px 30px;
-    border-radius: 9px;
-    font-size: 15px;
-    font-weight: 600;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
-    transition: 0.2s;
-}
-
-.tombol-login-awal:hover {
-    background-color: #1d4ed8;
-}
-
-.tombol-daftar-awal {
-    text-decoration: none;
     color: #2563eb;
     border: 1.5px solid #cbd5e1;
     background-color: #ffffff;
@@ -132,9 +116,25 @@ body {
     transition: 0.2s;
 }
 
-.tombol-daftar-awal:hover {
+.tombol-login-awal:hover {
     border-color: #2563eb;
     background-color: #eff6ff;
+}
+
+.tombol-daftar-awal {
+    text-decoration: none;
+    color: #ffffff;
+    background-color: #2563eb;
+    padding: 11px 30px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    transition: 0.2s;
+}
+
+.tombol-daftar-awal:hover {
+    background-color: #1d4ed8;
 }
 
 .konten-utama-awal {
@@ -193,26 +193,26 @@ body {
 
 .tombol-hero-login {
     text-decoration: none;
-    background-color: #2563eb;
-    color: #ffffff;
+    background-color: #ffffff;
+    color: #2563eb;
+    border: 2px solid #2563eb;
     padding: 14px 42px;
     border-radius: 10px;
     font-size: 16.5px;
     font-weight: 700;
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
     transition: 0.2s;
     display: inline-block;
 }
 
 .tombol-hero-login:hover {
-    background-color: #1d4ed8;
+    background-color: #eff6ff;
 }
 
 .tombol-hero-daftar {
     text-decoration: none;
-    background-color: #ffffff;
-    color: #2563eb;
-    border: 2px solid #2563eb;
+    background-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
     padding: 12px 38px;
     border-radius: 10px;
     font-size: 16.5px;
@@ -222,7 +222,7 @@ body {
 }
 
 .tombol-hero-daftar:hover {
-    background-color: #eff6ff;
+    background-color: #1d4ed8;
 }
 
 .hero-gambar-kanan {
