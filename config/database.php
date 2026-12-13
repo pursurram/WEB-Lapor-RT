@@ -1,5 +1,5 @@
 <?php
-// Sesuaikan dengan MySQL XAMPP milik Anda.
+
 return [
     'host' => '127.0.0.1',
     'port' => '3306',
