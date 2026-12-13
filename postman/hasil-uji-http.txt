@@ -1,0 +1,72 @@
+PASS Login HTML tampil
+PASS Halaman privat mengarahkan login
+PASS API tanpa session
+PASS Akun demo tidak bisa dibuat melalui HTTP
+PASS GET CSRF 4
+PASS GET CSRF 5
+PASS GET CSRF 6
+PASS CSRF wajib register
+PASS Register warga A
+PASS Username/email duplikat
+PASS Register warga B
+PASS Password salah
+PASS Peran salah
+PASS login wargaa
+PASS Registrasi tidak menaikkan peran
+PASS Session diganti setelah login
+PASS CSRF diganti setelah login
+PASS login wargab
+PASS login pengurus
+PASS Halaman pengurus ditolak untuk warga
+PASS Pengurus tidak dapat membuat laporan
+PASS JSON rusak
+PASS Body JSON array ditolak
+PASS Content-Type salah
+PASS kategori invalid
+PASS tanggal invalid
+PASS tanggal masa depan
+PASS judul terlalu panjang
+PASS input array
+PASS Buat laporan JSON
+PASS ID pemilik berasal dari session
+PASS Status awal Menunggu
+PASS Laporan warga A
+PASS Laporan warga B kosong
+PASS IDOR detail API
+PASS IDOR detail website
+PASS Judul HTML di-escape
+PASS Tidak ada script mentah
+PASS Warga tidak dapat ubah status
+PASS Status tidak sesuai SQL
+PASS PATCH Sedang Diproses
+PASS Warga melihat Sedang Diproses
+PASS PATCH Selesai
+PASS Warga melihat Selesai
+PASS PATCH Ditolak
+PASS Warga melihat Ditolak
+PASS PATCH Menunggu
+PASS Warga melihat Menunggu
+PASS Status sama tetap sukses
+PASS Method salah
+PASS ID tidak ada
+PASS Unggah 3 PNG
+PASS Tiga foto tersimpan
+PASS Foto pemilik
+PASS Foto pengurus
+PASS IDOR foto
+PASS Foto tanpa login
+PASS Empat foto ditolak
+PASS Foto PHP palsu ditolak
+PASS Ekstensi PHP ditolak
+PASS Foto di atas 5 MB
+PASS Request di atas post_max_size
+PASS Form website kirim laporan
+PASS Halaman buat laporan
+PASS Daftar pengurus HTML
+PASS Detail pengurus HTML
+PASS Form website ubah status
+PASS Status form terlihat lewat API
+PASS Logout GET ditolak
+PASS Logout API
+PASS Session tidak berlaku sesudah logout
+PASS Jumlah laporan tidak bertambah karena upload gagal

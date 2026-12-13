@@ -1,0 +1,1261 @@
+{
+  "info": {
+    "name": "Lapor RT - Website dan REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Jalankan berurutan setelah mengimpor SQL Sarah dan membuat akun pengurus melalui tools/buat-pengurus.php. Cookie jar Postman harus aktif. Collection membuat dua warga dan satu laporan baru setiap run."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/UAS"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "run_id",
+      "value": ""
+    },
+    {
+      "key": "laporan_id",
+      "value": ""
+    },
+    {
+      "key": "warga_password",
+      "value": "DemoWarga123!"
+    },
+    {
+      "key": "pengurus_username",
+      "value": ""
+    },
+    {
+      "key": "pengurus_password",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Ambil cookie dan CSRF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=csrf",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "csrf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('run_id', Date.now().toString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('csrf', pm.response.json().data.csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Daftar warga A (role pengurus diabaikan)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "register"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama_lengkap\": \"Warga Demo a\",\n  \"email\": \"warga_a_{{run_id}}@example.test\",\n  \"no_telepon\": \"081234567890\",\n  \"username\": \"warga_a_{{run_id}}\",\n  \"password\": \"{{warga_password}}\",\n  \"role\": \"pengurus\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Duplikat akun ditolak",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "register"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama_lengkap\": \"Warga Demo a\",\n  \"email\": \"warga_a_{{run_id}}@example.test\",\n  \"no_telepon\": \"081234567890\",\n  \"username\": \"warga_a_{{run_id}}\",\n  \"password\": \"{{warga_password}}\",\n  \"role\": \"pengurus\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Login warga A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "login"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"warga_a_{{run_id}}\",\n  \"password\": \"{{warga_password}}\",\n  \"role\": \"warga\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('csrf', pm.response.json().csrf_token); pm.test('Role tetap warga',()=>pm.expect(pm.response.json().data.role).to.eql('warga'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Buat laporan warga A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_kategori\": 1,\n  \"judul\": \"Lampu jalan mati\",\n  \"tanggal_kejadian\": \"2026-12-01\",\n  \"lokasi\": \"Gang Melati RT 006\",\n  \"keterangan\": \"Lampu depan rumah nomor 12 mati.\",\n  \"id_user\": 999,\n  \"status\": \"Selesai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if(pm.response.code===201) pm.collectionVariables.set('laporan_id', pm.response.json().data.id_laporan); pm.test('Status awal Menunggu',()=>pm.expect(pm.response.json().data.status).to.eql('Menunggu'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Daftar laporan sendiri",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Detail laporan sendiri",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan/{{laporan_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan/{{laporan_id}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Warga tidak boleh ubah status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan/{{laporan_id}}/status",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan/{{laporan_id}}/status"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Selesai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - CSRF wajib untuk membuat laporan",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_kategori\": 1,\n  \"judul\": \"Lampu jalan mati\",\n  \"tanggal_kejadian\": \"2026-12-01\",\n  \"lokasi\": \"Gang Melati RT 006\",\n  \"keterangan\": \"Lampu depan rumah nomor 12 mati.\",\n  \"id_user\": 999,\n  \"status\": \"Selesai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Kategori tidak valid",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_kategori\": 99999,\n  \"judul\": \"Lampu jalan mati\",\n  \"tanggal_kejadian\": \"2026-12-01\",\n  \"lokasi\": \"Gang Melati RT 006\",\n  \"keterangan\": \"Lampu depan rumah nomor 12 mati.\",\n  \"id_user\": 999,\n  \"status\": \"Selesai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Logout warga A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "logout"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Session setelah logout ditolak",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - CSRF baru sebelum daftar warga B",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=csrf",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "csrf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('csrf', pm.response.json().data.csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Daftar warga B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "register"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama_lengkap\": \"Warga Demo b\",\n  \"email\": \"warga_b_{{run_id}}@example.test\",\n  \"no_telepon\": \"081234567890\",\n  \"username\": \"warga_b_{{run_id}}\",\n  \"password\": \"{{warga_password}}\",\n  \"role\": \"pengurus\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Login warga B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "login"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"warga_b_{{run_id}}\",\n  \"password\": \"{{warga_password}}\",\n  \"role\": \"warga\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('csrf', pm.response.json().csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Laporan warga B kosong",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Tidak ada laporan warga A',()=>pm.expect(pm.response.json().data.length).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Detail warga lain ditolak",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan/{{laporan_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan/{{laporan_id}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 - Logout warga B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "logout"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 - CSRF baru sebelum login pengurus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=csrf",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "csrf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('csrf', pm.response.json().data.csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - Login pengurus dari script CLI",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "login"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"{{pengurus_username}}\",\n  \"password\": \"{{pengurus_password}}\",\n  \"role\": \"pengurus\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('csrf', pm.response.json().csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 - Pengurus melihat semua laporan",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 - Pengurus ubah status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan/{{laporan_id}}/status",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan/{{laporan_id}}/status"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Sedang Diproses\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 - Status yang tidak sesuai SQL ditolak",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan/{{laporan_id}}/status",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan/{{laporan_id}}/status"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Diproses\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 - Logout pengurus",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "logout"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 - CSRF baru sebelum verifikasi warga",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=csrf",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "csrf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('csrf', pm.response.json().data.csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 - Login kembali warga A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "login"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"warga_a_{{run_id}}\",\n  \"password\": \"{{warga_password}}\",\n  \"role\": \"warga\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('csrf', pm.response.json().csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 - Warga melihat status terbaru",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan/{{laporan_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan/{{laporan_id}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Status pengurus terlihat',()=>pm.expect(pm.response.json().data.status).to.eql('Sedang Diproses'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 - Metode tidak didukung",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?path=laporan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "laporan"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 405', function () { pm.response.to.have.status(405); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
