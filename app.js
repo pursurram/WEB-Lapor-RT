@@ -29,56 +29,6 @@
             jabatan: 'Ketua RT'
         }
     ];
-
-    var DEFAULT_REPORTS = [
-        {
-            id: 3,
-            kode: 'LPR-003',
-            userId: 1,
-            pelapor: 'Dina Pratiwi',
-            telp: '08571254326',
-            kategori: 'Lampu jalan rusak',
-            judul: 'Lampu jalan mati di Gang Melati',
-            tanggalKejadian: '2026-11-28',
-            tanggalMasuk: '28 Nov 2026',
-            tanggalDikirim: '28 November 2026, 08.40',
-            lokasi: 'Gang Melati, depan No. 12, RT 006',
-            keterangan: 'Lampu jalan di depan rumah nomor 12 tidak menyala sejak 28 November. Jalan menjadi gelap pada malam hari.',
-            status: 'Sedang diproses',
-            foto: 'xi-laporansaya.png'
-        },
-        {
-            id: 2,
-            kode: 'LPR-002',
-            userId: 1,
-            pelapor: 'Arif Hidayat',
-            telp: '08546987456',
-            kategori: 'Parkir sembarangan',
-            judul: 'Parkir menutup akses gang',
-            tanggalKejadian: '2026-11-27',
-            tanggalMasuk: '27 Nov 2026',
-            tanggalDikirim: '27 November 2026, 14.15',
-            lokasi: 'Gang Anggrek, dekat pertigaan RT 006',
-            keterangan: 'Kendaraan terparkir di bahu gang sempit sehingga akses warga dan motor terhambat.',
-            status: 'Validasi',
-            foto: 'xi-laporansaya.png'
-        },
-        {
-            id: 1,
-            kode: 'LPR-001',
-            userId: 99,
-            pelapor: 'Siti Rahma',
-            telp: '081365478954',
-            kategori: 'Sampah menumpuk',
-            judul: 'Sampah menumpuk dekat pos RT',
-            tanggalKejadian: '2026-11-24',
-            tanggalMasuk: '24 Nov 2026',
-            tanggalDikirim: '24 November 2026, 09.10',
-            lokasi: 'Pos Ronda RT 006',
-            keterangan: 'Tumpukan sampah belum terangkut selama tiga hari dan mulai menimbulkan bau tidak sedap.',
-            status: 'Selesai',
-            foto: 'xi-laporansaya.png'
-        }
     ];
 
     function seedData() {
